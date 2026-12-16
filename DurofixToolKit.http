@@ -1,0 +1,6 @@
+@DurofixToolKit_HostAddress = http://localhost:5078
+
+GET {{DurofixToolKit_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
