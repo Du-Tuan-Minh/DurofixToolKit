@@ -1,0 +1,9 @@
+﻿namespace DurofixToolKit.Infrastructure.Core
+{
+    public sealed record OpenProtocolFrame(OpenProtocolHeader Header, ReadOnlyMemory<byte> Data)
+    {
+        public int Mid => Header.Mid;
+
+        public int Revision => Header.Revision;
+    }
+}
