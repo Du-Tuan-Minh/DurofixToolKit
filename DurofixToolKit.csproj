@@ -11,12 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Application\" />
-    <Folder Include="Domain\Entities\" />
-    <Folder Include="Domain\Enums\" />
-    <Folder Include="Domain\ValueObjects\" />
-    <Folder Include="Infrastructure\" />
     <Folder Include="Api\" />
+    <Folder Include="Application\" />
+    <Folder Include="Infrastructure\" />
   </ItemGroup>
 
 </Project>
