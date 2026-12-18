@@ -3,7 +3,7 @@ using DurofixToolKit.Infrastructure.Protocol.Messages;
 using System.Globalization;
 using System.Text;
 
-namespace DurofixToolKit.Infrastructure.Core
+namespace DurofixToolKit.Infrastructure.Protocol.Core
 {
     public sealed class OpenProtocolMessageCodec
     {

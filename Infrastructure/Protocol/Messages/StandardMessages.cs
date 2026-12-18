@@ -1,5 +1,5 @@
-﻿using DurofixToolKit.Infrastructure.Core;
-using DurofixToolKit.Infrastructure.Protocol.Abstractions;
+﻿using DurofixToolKit.Infrastructure.Protocol.Abstractions;
+using DurofixToolKit.Infrastructure.Protocol.Core;
 
 namespace DurofixToolKit.Infrastructure.Protocol.Messages
 {

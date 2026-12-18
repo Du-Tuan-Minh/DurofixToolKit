@@ -1,4 +1,4 @@
-﻿namespace DurofixToolKit.Infrastructure.Core
+﻿namespace DurofixToolKit.Infrastructure.Protocol.Core
 {
     public class OpenProtocolException : Exception
     {

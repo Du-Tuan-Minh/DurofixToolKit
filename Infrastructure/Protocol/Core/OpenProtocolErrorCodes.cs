@@ -1,6 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 
-namespace DurofixToolKit.Infrastructure.Core
+namespace DurofixToolKit.Infrastructure.Protocol.Core
 {
     public static class OpenProtocolErrorCodes
     {

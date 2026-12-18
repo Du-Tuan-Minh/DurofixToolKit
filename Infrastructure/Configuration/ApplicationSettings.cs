@@ -1,6 +1,6 @@
 ﻿using DurofixToolKit.Domain.ValueObjects;
 
-namespace DurofixToolKit.Infrastructure
+namespace DurofixToolKit.Infrastructure.Configuration
 {
     public sealed class ApplicationSettings
     {

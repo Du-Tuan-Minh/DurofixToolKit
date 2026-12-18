@@ -1,6 +1,6 @@
 ﻿using System.Buffers.Text;
 
-namespace DurofixToolKit.Infrastructure.Core
+namespace DurofixToolKit.Infrastructure.Protocol.Core
 {
     public sealed record OpenProtocolHeader(
     int Length,
