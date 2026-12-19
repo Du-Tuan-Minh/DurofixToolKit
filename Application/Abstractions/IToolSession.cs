@@ -2,11 +2,10 @@
 using DurofixToolKit.Domain.ValueObjects;
 using DurofixToolKit.Infrastructure.Sessions;
 using DurofixToolKit.Infrastructure.Strategies.Abstractions;
-using System.ComponentModel;
 
 namespace DurofixToolKit.Application.Abstractions
 {
-    public interface IToolSession : INotifyPropertyChanged, IAsyncDisposable
+    public interface IToolSession : IAsyncDisposable
     {
         ToolEndpoint Endpoint { get; }
 
@@ -38,6 +37,7 @@ namespace DurofixToolKit.Application.Abstractions
 
         DateTimeOffset? NextReconnectAt { get; }
 
+        event EventHandler<ToolSessionChangedEventArgs>? StateChanged;
         event EventHandler<OpenProtocolMessageReceivedEventArgs>? MessageReceived;
 
         Task StartAsync(CancellationToken cancellationToken);

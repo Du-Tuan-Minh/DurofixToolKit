@@ -27,16 +27,6 @@ namespace DurofixToolKit.Application.Implementations
             CancellationToken ct) =>
             _sessions.GetResultsAsync(endpoint, ct);
 
-        public async Task ConnectAsync(ToolEndpoint endpoint, CancellationToken ct)
-        {
-            await _sessions.StartAsync(
-                endpoint,
-                subscribeToResults: true,
-                resetBusinessTimeout: true,
-                ct);
-
-            SaveDefaultEndpoint(endpoint);
-        }
 
         public Task DisconnectAsync(ToolEndpoint endpoint, CancellationToken ct) =>
             _sessions.RemoveAsync(endpoint, ct);
@@ -130,6 +120,58 @@ namespace DurofixToolKit.Application.Implementations
                 DefaultHost = endpoint.Host,
                 DefaultPort = endpoint.Port
             });
+        }
+
+        public async Task<ToolSessionSnapshot> ConnectAsync(
+            ToolEndpoint endpoint,
+            CancellationToken ct)
+        {
+            await _sessions.StartAsync(
+                endpoint,
+                subscribeToResults: true,
+                resetBusinessTimeout: true,
+                ct);
+
+            var snapshot = (await _sessions.GetSessionsAsync(ct))
+                .SingleOrDefault(session => session.Endpoint == endpoint)
+                ?? throw new InvalidOperationException(
+                    $"Không tìm thấy session cho endpoint {endpoint} sau khi kết nối.");
+
+            SaveDefaultEndpoint(endpoint);
+            return snapshot;
+        }
+
+        public async Task SelectProgramAsync(
+       ToolEndpoint endpoint,
+       string programId,
+       ProgramKind kind,
+       int jobRevision,
+       CancellationToken ct)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(programId);
+
+            if (jobRevision is not (1 or 2))
+                throw new ArgumentOutOfRangeException(nameof(jobRevision));
+
+            var profile = _settings.Current.ControllerProfile with
+            {
+                ProgramKind = kind,
+                JobSelectionRevision = jobRevision
+            };
+
+            await _sessions.StartAsync(
+                endpoint,
+                subscribeToResults: true,
+                resetBusinessTimeout: true,
+                ct);
+
+            await _sessions.SelectProgramAsync(
+                endpoint,
+                programId.Trim(),
+                profile,
+                ct);
+
+            SaveDefaultEndpoint(endpoint);
         }
     }
 }

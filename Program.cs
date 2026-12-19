@@ -1,4 +1,9 @@
 using DurofixToolKit.Api.Realtime;
+using DurofixToolKit.Application.Abstractions;
+using DurofixToolKit.Application.Implementations;
+using DurofixToolKit.Infrastructure.Abstractions;
+using DurofixToolKit.Infrastructure.Diagnostics;
+using DurofixToolKit.Infrastructure.Sessions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,8 +17,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddAuthorization();
 
-builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
+//builder.Services.AddSingleton<ISettingsService>(_ => new JsonSettingsService(settingsPath));
+builder.Services.AddSingleton<IDiagnosticLogService, FileDiagnosticLogService>();
+builder.Services.AddSingleton<IToolSessionFactory, ToolSessionFactory>();
+builder.Services.AddSingleton<IToolSessionManager, ToolSessionManager>();
+builder.Services.AddScoped<IToolApplicationService, ToolApplicationService>();
+builder.Services.AddSignalR();
 
 var app = builder.Build();
 

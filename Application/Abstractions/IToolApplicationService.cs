@@ -13,12 +13,6 @@ namespace DurofixToolKit.Application.Abstractions
 
         Task DisconnectAsync(ToolEndpoint endpoint, CancellationToken ct);
 
-        Task SelectProgramAsync(
-            ToolEndpoint endpoint,
-            string programId,
-            ProgramKind kind,
-            CancellationToken ct);
-
         Task<JobDeselectionResult> DisableJobAsync(
             ToolEndpoint endpoint,
             CancellationToken ct);

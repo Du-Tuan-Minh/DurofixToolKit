@@ -2,7 +2,7 @@
 
 namespace DurofixToolKit.Infrastructure.Configuration
 {
-    public sealed class ApplicationSettings
+    public sealed record ApplicationSettings
     {
         public string DefaultHost { get; init; } = "192.168.50.57";
         public int DefaultPort { get; init; } = 60000;
