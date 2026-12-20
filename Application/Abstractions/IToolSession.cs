@@ -42,6 +42,11 @@ namespace DurofixToolKit.Application.Abstractions
 
         Task StartAsync(CancellationToken cancellationToken);
 
+        Task StartAsync(
+            bool subscribeToTighteningResults,
+            bool resetBusinessTimeout,
+            CancellationToken cancellationToken);
+
         Task SelectProgramAsync(
             string programId,
             IProgramSelectionStrategy strategy,

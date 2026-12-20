@@ -192,7 +192,7 @@ namespace DurofixToolKit.Infrastructure.Sessions
                 resetBusinessTimeout: true,
                 cancellationToken);
 
-        private async Task StartAsync(
+        public async Task StartAsync(
             bool subscribeToTighteningResults,
             bool resetBusinessTimeout,
             CancellationToken cancellationToken)
