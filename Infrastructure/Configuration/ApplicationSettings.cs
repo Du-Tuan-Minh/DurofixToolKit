@@ -4,7 +4,7 @@ namespace DurofixToolKit.Infrastructure.Configuration
 {
     public sealed record ApplicationSettings
     {
-        public string DefaultHost { get; init; } = "192.168.50.57";
+        public string DefaultHost { get; init; } = "192.168.0.222";
         public int DefaultPort { get; init; } = 60000;
         public TimeSpan ConnectTimeout { get; init; } = TimeSpan.FromSeconds(5);
         public TimeSpan CommandTimeout { get; init; } = TimeSpan.FromSeconds(5);

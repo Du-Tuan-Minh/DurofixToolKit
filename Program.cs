@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using DurofixToolKit.Api;
 using DurofixToolKit.Api.Realtime;
 using DurofixToolKit.Application.Abstractions;
 using DurofixToolKit.Application.Implementations;
@@ -8,15 +10,19 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls(
     builder.Configuration["Api:Urls"] ?? "http://127.0.0.1:5078");
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ToolApiExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddAuthorization();
+builder.Services.AddSignalR();
 
+builder.Services.AddSingleton<IToolEventPublisher, SignalRToolEventPublisher>();
 builder.Services.AddScoped<IToolApplicationService, ToolApplicationService>();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddSignalR();
 
 var app = builder.Build();
 

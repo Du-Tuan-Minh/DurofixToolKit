@@ -39,4 +39,11 @@ public sealed class ResultsController : ControllerBase
         var results = await _service.GetResultsAsync(endpoint, ct);
         return Ok(results.Select(ApiMapper.ToDto).ToArray());
     }
+
+    [HttpDelete]
+    public IActionResult Clear()
+    {
+        _service.ClearResults();
+        return NoContent();
+    }
 }

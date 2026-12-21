@@ -11,6 +11,8 @@ namespace DurofixToolKit.Application.Abstractions
             ToolEndpoint? endpoint,
             CancellationToken ct);
 
+        void ClearResults();
+
         Task StartAsync(
             ToolEndpoint endpoint,
             bool subscribeToResults,
@@ -38,6 +40,8 @@ namespace DurofixToolKit.Application.Abstractions
             bool subscribe,
             int revision,
             CancellationToken ct);
+
+        Task StopAsync(ToolEndpoint endpoint, CancellationToken ct);
 
         Task RemoveAsync(ToolEndpoint endpoint, CancellationToken ct);
     }

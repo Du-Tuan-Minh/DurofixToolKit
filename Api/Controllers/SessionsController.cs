@@ -29,13 +29,13 @@ public sealed class SessionsController : ControllerBase
 
     [HttpPost("connect")]
     public async Task<ActionResult<ToolSessionDto>> Connect(
-        [FromBody] EndpointRequest request,
+        [FromBody] ConnectRequest request,
         CancellationToken ct)
     {
         if (!TryCreateEndpoint(request.Host, request.Port, out var endpoint))
             return BadRequest(new { error = "Host hoặc port không hợp lệ." });
 
-        var session = await _service.ConnectAsync(endpoint, ct);
+        var session = await _service.ConnectAsync(endpoint, request.SaveAsDefault, ct);
         return Ok(ApiMapper.ToDto(session));
     }
 
@@ -48,6 +48,18 @@ public sealed class SessionsController : ControllerBase
             return BadRequest(new { error = "Host hoặc port không hợp lệ." });
 
         await _service.DisconnectAsync(endpoint, ct);
+        return NoContent();
+    }
+
+    [HttpPost("stop")]
+    public async Task<IActionResult> Stop(
+        [FromBody] EndpointRequest request,
+        CancellationToken ct)
+    {
+        if (!TryCreateEndpoint(request.Host, request.Port, out var endpoint))
+            return BadRequest(new { error = "Host hoặc port không hợp lệ." });
+
+        await _service.StopAsync(endpoint, ct);
         return NoContent();
     }
 
@@ -73,7 +85,7 @@ public sealed class SessionsController : ControllerBase
             endpoint,
             request.ProgramId,
             kind,
-            request.JobRevision,
+            request.SaveAsDefault,
             ct);
 
         return NoContent();

@@ -5,6 +5,7 @@ using DurofixToolKit.Domain.ValueObjects;
 using DurofixToolKit.Infrastructure.Protocol.Messages;
 using DurofixToolKit.Infrastructure.Strategies.Implements;
 using DurofixToolKit.Infrastructure.Strategies.Implementations;
+using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 
 namespace DurofixToolKit.Infrastructure.Sessions
@@ -12,12 +13,20 @@ namespace DurofixToolKit.Infrastructure.Sessions
     public sealed class ToolSessionOperations : IToolSessionOperations
     {
         private readonly IToolSessionManager _sessionManager;
+        private readonly IToolEventPublisher _events;
+        private readonly ILogger<ToolSessionOperations> _logger;
         private readonly ConcurrentDictionary<IToolSession, byte> _observedSessions = new();
-        private readonly ConcurrentQueue<TighteningResult> _results = new();
+        private readonly object _resultsLock = new();
+        private readonly List<TighteningResult> _results = [];
 
-        public ToolSessionOperations(IToolSessionManager sessionManager)
+        public ToolSessionOperations(
+            IToolSessionManager sessionManager,
+            IToolEventPublisher events,
+            ILogger<ToolSessionOperations> logger)
         {
             _sessionManager = sessionManager;
+            _events = events;
+            _logger = logger;
         }
 
         public Task<IReadOnlyList<ToolSessionSnapshot>> GetSessionsAsync(CancellationToken ct)
@@ -36,12 +45,23 @@ namespace DurofixToolKit.Infrastructure.Sessions
         {
             ct.ThrowIfCancellationRequested();
 
-            IReadOnlyList<TighteningResult> results = _results
-                .Where(result => endpoint is null || result.Endpoint == endpoint)
-                .OrderByDescending(result => result.PcReceivedAt)
-                .ThenByDescending(result => result.ReceiveSequence)
-                .ToArray();
-            return Task.FromResult(results);
+            TighteningResult[] results;
+            lock (_resultsLock)
+            {
+                results = _results
+                    .Where(result => endpoint is null || result.Endpoint == endpoint)
+                    .OrderByDescending(result => result.PcReceivedAt)
+                    .ThenByDescending(result => result.ReceiveSequence)
+                    .ToArray();
+            }
+
+            return Task.FromResult<IReadOnlyList<TighteningResult>>(results);
+        }
+
+        public void ClearResults()
+        {
+            lock (_resultsLock)
+                _results.Clear();
         }
 
         public async Task StartAsync(
@@ -107,14 +127,24 @@ namespace DurofixToolKit.Infrastructure.Sessions
                 ct).ConfigureAwait(false);
         }
 
-        public async Task RemoveAsync(ToolEndpoint endpoint, CancellationToken ct)
+        public async Task StopAsync(ToolEndpoint endpoint, CancellationToken ct)
         {
             if (_sessionManager.TryGet(endpoint, out var session) && session is not null)
-            {
-                StopObserving(session);
-            }
+                await session.StopAsync(ct).ConfigureAwait(false);
+        }
 
-            await _sessionManager.RemoveAsync(endpoint, ct).ConfigureAwait(false);
+        public async Task RemoveAsync(ToolEndpoint endpoint, CancellationToken ct)
+        {
+            _sessionManager.TryGet(endpoint, out var session);
+            try
+            {
+                await _sessionManager.RemoveAsync(endpoint, ct).ConfigureAwait(false);
+            }
+            finally
+            {
+                if (session is not null)
+                    StopObserving(session);
+            }
         }
 
         private IToolSession GetSession(ToolEndpoint endpoint)
@@ -122,6 +152,7 @@ namespace DurofixToolKit.Infrastructure.Sessions
             var session = _sessionManager.GetOrCreate(endpoint);
             if (_observedSessions.TryAdd(session, 0))
             {
+                session.StateChanged += HandleStateChanged;
                 session.MessageReceived += HandleMessageReceived;
             }
 
@@ -132,8 +163,17 @@ namespace DurofixToolKit.Infrastructure.Sessions
         {
             if (_observedSessions.TryRemove(session, out _))
             {
+                session.StateChanged -= HandleStateChanged;
                 session.MessageReceived -= HandleMessageReceived;
             }
+        }
+
+        private void HandleStateChanged(object? sender, ToolSessionChangedEventArgs args)
+        {
+            if (sender is not IToolSession session)
+                return;
+
+            Publish(_events.SessionChangedAsync(CreateSnapshot(session)));
         }
 
         private void HandleMessageReceived(object? sender, OpenProtocolMessageReceivedEventArgs args)
@@ -145,7 +185,7 @@ namespace DurofixToolKit.Infrastructure.Sessions
                 return;
             }
 
-            _results.Enqueue(new TighteningResult(
+            var result = new TighteningResult(
                 args.ReceiveSequence,
                 args.ReceivedAt,
                 message.ToolTimestamp,
@@ -162,7 +202,21 @@ namespace DurofixToolKit.Infrastructure.Sessions
                 message.TighteningStatus,
                 message.TorqueStatus,
                 message.AngleStatus,
-                message.Revision));
+                message.Revision);
+
+            lock (_resultsLock)
+                _results.Add(result);
+
+            Publish(_events.TighteningResultReceivedAsync(result));
+        }
+
+        private void Publish(Task publication)
+        {
+            _ = publication.ContinueWith(
+                task => _logger.LogError(task.Exception, "Failed to publish tool event"),
+                CancellationToken.None,
+                TaskContinuationOptions.OnlyOnFaulted,
+                TaskScheduler.Default);
         }
 
         private static ToolSessionSnapshot CreateSnapshot(IToolSession session) => new(

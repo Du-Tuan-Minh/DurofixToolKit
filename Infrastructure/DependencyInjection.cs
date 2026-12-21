@@ -3,6 +3,8 @@ using DurofixToolKit.Infrastructure.Abstractions;
 using DurofixToolKit.Infrastructure.Configuration;
 using DurofixToolKit.Infrastructure.Diagnostics;
 using DurofixToolKit.Infrastructure.Sessions;
+using DurofixToolKit.Infrastructure.Strategies.Abstractions;
+using DurofixToolKit.Infrastructure.Strategies.Implementations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,6 +29,14 @@ public static class DependencyInjection
         }
 
         services.AddSingleton<ISettingsService>(_ => new JsonSettingsService(settingsPath));
+        var settingsDirectory = Path.GetDirectoryName(settingsPath);
+        if (string.IsNullOrEmpty(settingsDirectory))
+            settingsDirectory = AppContext.BaseDirectory;
+
+        services.AddSingleton<IControllerCatalog>(serviceProvider =>
+            new JsonControllerCatalog(
+                Path.Combine(settingsDirectory, "controllers.json"),
+                serviceProvider.GetRequiredService<ILogger<JsonControllerCatalog>>()));
         services.AddSingleton<IDiagnosticLogService, FileDiagnosticLogService>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IToolSessionFactory>(serviceProvider =>
@@ -35,7 +45,9 @@ public static class DependencyInjection
                 serviceProvider.GetRequiredService<TimeProvider>(),
                 serviceProvider.GetRequiredService<IDiagnosticLogService>()));
         services.AddSingleton<IToolSessionManager, ToolSessionManager>();
+        services.AddSingleton<IProgramSelectionStrategyFactory, ProgramSelectionStrategyFactory>();
         services.AddSingleton<IToolSessionOperations, ToolSessionOperations>();
+        services.AddHostedService<ControllerRestoreHostedService>();
 
         return services;
     }
