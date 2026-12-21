@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../DurofixToolKit-FE/DurofixToolKit-FE.csproj" />
+  <Project Path="DurofixToolKit.csproj" />
+</Solution>

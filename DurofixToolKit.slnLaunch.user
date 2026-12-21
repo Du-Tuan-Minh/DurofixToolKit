@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "DurofixToolKit.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "..\\DurofixToolKit-FE\\DurofixToolKit-FE.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
