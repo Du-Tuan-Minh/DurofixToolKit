@@ -2,7 +2,7 @@ using DurofixToolKit.Infrastructure.Sessions;
 using Microsoft.AspNetCore.Diagnostics;
 using System.Net.Sockets;
 
-namespace DurofixToolKit.Api
+namespace DurofixToolKit.Api.Extentions
 {
     public sealed class ToolApiExceptionHandler : IExceptionHandler
     {

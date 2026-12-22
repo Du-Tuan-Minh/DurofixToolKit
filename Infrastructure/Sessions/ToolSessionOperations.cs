@@ -3,9 +3,8 @@ using DurofixToolKit.Domain.Entities;
 using DurofixToolKit.Domain.Enums;
 using DurofixToolKit.Domain.ValueObjects;
 using DurofixToolKit.Infrastructure.Protocol.Messages;
+using DurofixToolKit.Infrastructure.Strategies.Abstractions;
 using DurofixToolKit.Infrastructure.Strategies.Implements;
-using DurofixToolKit.Infrastructure.Strategies.Implementations;
-using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 
 namespace DurofixToolKit.Infrastructure.Sessions
@@ -14,6 +13,7 @@ namespace DurofixToolKit.Infrastructure.Sessions
     {
         private readonly IToolSessionManager _sessionManager;
         private readonly IToolEventPublisher _events;
+        private readonly IProgramSelectionStrategyFactory _selectionStrategies;
         private readonly ILogger<ToolSessionOperations> _logger;
         private readonly ConcurrentDictionary<IToolSession, byte> _observedSessions = new();
         private readonly object _resultsLock = new();
@@ -22,10 +22,12 @@ namespace DurofixToolKit.Infrastructure.Sessions
         public ToolSessionOperations(
             IToolSessionManager sessionManager,
             IToolEventPublisher events,
+            IProgramSelectionStrategyFactory selectionStrategies,
             ILogger<ToolSessionOperations> logger)
         {
             _sessionManager = sessionManager;
             _events = events;
+            _selectionStrategies = selectionStrategies;
             _logger = logger;
         }
 
@@ -34,7 +36,7 @@ namespace DurofixToolKit.Infrastructure.Sessions
             ct.ThrowIfCancellationRequested();
 
             IReadOnlyList<ToolSessionSnapshot> snapshots = _sessionManager.Sessions
-                .Select(CreateSnapshot)
+                .Select(static session => session.GetSnapshot())
                 .ToArray();
             return Task.FromResult(snapshots);
         }
@@ -86,7 +88,7 @@ namespace DurofixToolKit.Infrastructure.Sessions
             ArgumentNullException.ThrowIfNull(profile);
 
             var session = GetSession(endpoint);
-            var strategy = new ProgramSelectionStrategyFactory().Create(profile);
+            var strategy = _selectionStrategies.Create(profile);
             await session.SelectProgramAsync(programId, strategy, ct).ConfigureAwait(false);
         }
 
@@ -173,7 +175,7 @@ namespace DurofixToolKit.Infrastructure.Sessions
             if (sender is not IToolSession session)
                 return;
 
-            Publish(_events.SessionChangedAsync(CreateSnapshot(session)));
+            Publish(_events.SessionChangedAsync(session.GetSnapshot()));
         }
 
         private void HandleMessageReceived(object? sender, OpenProtocolMessageReceivedEventArgs args)
@@ -218,22 +220,5 @@ namespace DurofixToolKit.Infrastructure.Sessions
                 TaskContinuationOptions.OnlyOnFaulted,
                 TaskScheduler.Default);
         }
-
-        private static ToolSessionSnapshot CreateSnapshot(IToolSession session) => new(
-            session.Endpoint,
-            session.State,
-            session.LastError,
-            session.PendingCommandMid,
-            session.ProtocolLastExchange,
-            session.BusinessLastActivity,
-            session.LastResultAt,
-            session.BusinessTimeoutExpiresAt,
-            session.SelectedProgramId,
-            session.SelectedProgramKind,
-            session.ProgramSelectionState,
-            session.IsAwaitingKeepAliveResponse,
-            session.IsTighteningResultSubscribed,
-            session.ReconnectAttemptCount,
-            session.NextReconnectAt);
     }
 }

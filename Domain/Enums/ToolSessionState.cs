@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-namespace DurofixToolKit.Domain.Enums
+﻿namespace DurofixToolKit.Domain.Enums
 {
     public enum ToolSessionState
     {

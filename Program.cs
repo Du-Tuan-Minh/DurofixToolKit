@@ -1,9 +1,9 @@
-using System.Text.Json.Serialization;
-using DurofixToolKit.Api;
+using DurofixToolKit.Api.Extentions;
 using DurofixToolKit.Api.Realtime;
 using DurofixToolKit.Application.Abstractions;
 using DurofixToolKit.Application.Implementations;
 using DurofixToolKit.Infrastructure;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 

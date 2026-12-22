@@ -1,10 +1,9 @@
-﻿using DurofixToolKit.Application.Abstractions;
+using DurofixToolKit.Api.Extentions;
+using DurofixToolKit.Application.Abstractions;
 using DurofixToolKit.Application.Dtos;
 using DurofixToolKit.Application.Mappings;
 using DurofixToolKit.Domain.Enums;
-using DurofixToolKit.Domain.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics.CodeAnalysis;
 
 namespace DurofixToolKit.Api.Controllers;
 
@@ -13,17 +12,20 @@ namespace DurofixToolKit.Api.Controllers;
 public sealed class SessionsController : ControllerBase
 {
     private readonly IToolApplicationService _service;
+    private readonly IToolSessionOperations _sessionOperations;
 
-    public SessionsController(IToolApplicationService service)
+    public SessionsController(
+        IToolApplicationService service,
+        IToolSessionOperations sessionOperations)
     {
         _service = service;
+        _sessionOperations = sessionOperations;
     }
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ToolSessionDto>>> GetSessions(
-        CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<ToolSessionDto>>> GetSessions(CancellationToken ct)
     {
-        var sessions = await _service.GetSessionsAsync(ct);
+        var sessions = await _sessionOperations.GetSessionsAsync(ct);
         return Ok(sessions.Select(ApiMapper.ToDto).ToArray());
     }
 
@@ -32,7 +34,7 @@ public sealed class SessionsController : ControllerBase
         [FromBody] ConnectRequest request,
         CancellationToken ct)
     {
-        if (!TryCreateEndpoint(request.Host, request.Port, out var endpoint))
+        if (!EndpointParser.TryCreateEndpoint(request.Host, request.Port, out var endpoint))
             return BadRequest(new { error = "Host hoặc port không hợp lệ." });
 
         var session = await _service.ConnectAsync(endpoint, request.SaveAsDefault, ct);
@@ -44,10 +46,10 @@ public sealed class SessionsController : ControllerBase
         [FromBody] EndpointRequest request,
         CancellationToken ct)
     {
-        if (!TryCreateEndpoint(request.Host, request.Port, out var endpoint))
+        if (!EndpointParser.TryCreateEndpoint(request.Host, request.Port, out var endpoint))
             return BadRequest(new { error = "Host hoặc port không hợp lệ." });
 
-        await _service.DisconnectAsync(endpoint, ct);
+        await _sessionOperations.RemoveAsync(endpoint, ct);
         return NoContent();
     }
 
@@ -56,10 +58,10 @@ public sealed class SessionsController : ControllerBase
         [FromBody] EndpointRequest request,
         CancellationToken ct)
     {
-        if (!TryCreateEndpoint(request.Host, request.Port, out var endpoint))
+        if (!EndpointParser.TryCreateEndpoint(request.Host, request.Port, out var endpoint))
             return BadRequest(new { error = "Host hoặc port không hợp lệ." });
 
-        await _service.StopAsync(endpoint, ct);
+        await _sessionOperations.StopAsync(endpoint, ct);
         return NoContent();
     }
 
@@ -68,7 +70,7 @@ public sealed class SessionsController : ControllerBase
         [FromBody] SelectProgramRequest request,
         CancellationToken ct)
     {
-        if (!TryCreateEndpoint(request.Host, request.Port, out var endpoint))
+        if (!EndpointParser.TryCreateEndpoint(request.Host, request.Port, out var endpoint))
             return BadRequest(new { error = "Host hoặc port không hợp lệ." });
 
         if (!Enum.IsDefined(typeof(ProgramKind), request.ProgramKind))
@@ -96,16 +98,12 @@ public sealed class SessionsController : ControllerBase
         [FromBody] EndpointRequest request,
         CancellationToken ct)
     {
-        if (!TryCreateEndpoint(request.Host, request.Port, out var endpoint))
+        if (!EndpointParser.TryCreateEndpoint(request.Host, request.Port, out var endpoint))
             return BadRequest(new { error = "Host hoặc port không hợp lệ." });
 
         var result = await _service.DisableJobAsync(endpoint, ct);
 
-        return Ok(new JobDeselectionDto(
-            result.Outcome.ToString(),
-            result.Message,
-            result.CommandMid,
-            result.ErrorCode));
+        return Ok(ApiMapper.ToDto(result));
     }
 
     [HttpPost("tool-enabled")]
@@ -113,10 +111,10 @@ public sealed class SessionsController : ControllerBase
         [FromBody] ToolEnabledRequest request,
         CancellationToken ct)
     {
-        if (!TryCreateEndpoint(request.Host, request.Port, out var endpoint))
+        if (!EndpointParser.TryCreateEndpoint(request.Host, request.Port, out var endpoint))
             return BadRequest(new { error = "Host hoặc port không hợp lệ." });
 
-        await _service.SetToolEnabledAsync(endpoint, request.Enabled, ct);
+        await _sessionOperations.SetToolEnabledAsync(endpoint, request.Enabled, ct);
         return NoContent();
     }
 
@@ -125,32 +123,18 @@ public sealed class SessionsController : ControllerBase
         [FromBody] SubscriptionRequest request,
         CancellationToken ct)
     {
-        if (!TryCreateEndpoint(request.Host, request.Port, out var endpoint))
+        if (!EndpointParser.TryCreateEndpoint(request.Host, request.Port, out var endpoint))
             return BadRequest(new { error = "Host hoặc port không hợp lệ." });
 
         if (request.Revision is not (1 or 999))
             return BadRequest(new { error = "Revision MID 0061 phải là 1 hoặc 999." });
 
-        await _service.SetResultSubscriptionAsync(
+        await _sessionOperations.SetResultSubscriptionAsync(
             endpoint,
             request.Subscribe,
             request.Revision,
             ct);
 
         return NoContent();
-    }
-
-    private static bool TryCreateEndpoint(
-        string? host,
-        int port,
-        [NotNullWhen(true)] out ToolEndpoint? endpoint)
-    {
-        endpoint = null;
-
-        if (string.IsNullOrWhiteSpace(host) || port is < 1 or > 65535)
-            return false;
-
-        endpoint = new ToolEndpoint(host, port);
-        return true;
     }
 }

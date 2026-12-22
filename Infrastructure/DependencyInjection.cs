@@ -5,8 +5,6 @@ using DurofixToolKit.Infrastructure.Diagnostics;
 using DurofixToolKit.Infrastructure.Sessions;
 using DurofixToolKit.Infrastructure.Strategies.Abstractions;
 using DurofixToolKit.Infrastructure.Strategies.Implementations;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace DurofixToolKit.Infrastructure;
 

@@ -1,6 +1,5 @@
 using DurofixToolKit.Application.Abstractions;
 using DurofixToolKit.Domain.ValueObjects;
-using Microsoft.Extensions.Logging;
 using System.Text.Json;
 
 namespace DurofixToolKit.Infrastructure.Configuration

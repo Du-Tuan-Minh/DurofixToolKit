@@ -1,10 +1,10 @@
 ﻿using DurofixToolKit.Application.Abstractions;
 using DurofixToolKit.Application.Dtos;
+using DurofixToolKit.Application.Mappings;
 using DurofixToolKit.Domain.Entities;
 using DurofixToolKit.Domain.Enums;
 using DurofixToolKit.Domain.ValueObjects;
 using DurofixToolKit.Infrastructure.Abstractions;
-using DurofixToolKit.Infrastructure.Configuration;
 using DurofixToolKit.Infrastructure.Strategies.Abstractions;
 
 namespace DurofixToolKit.Application.Implementations
@@ -31,7 +31,8 @@ namespace DurofixToolKit.Application.Implementations
             _diagnosticLog = diagnosticLog;
         }
 
-        public SettingsDto GetSettings() => ToDto(_settings.Current);
+        public SettingsDto GetSettings() =>
+            ApiMapper.ToDto(_settings.Current, _diagnosticLog.LogFilePath);
 
         public SettingsDto UpdateSettings(UpdateSettingsRequest request)
         {
@@ -79,23 +80,6 @@ namespace DurofixToolKit.Application.Implementations
 
             return GetSettings();
         }
-
-        public Task<IReadOnlyList<ToolSessionSnapshot>> GetSessionsAsync(
-            CancellationToken ct) =>
-            _sessions.GetSessionsAsync(ct);
-
-        public Task<IReadOnlyList<TighteningResult>> GetResultsAsync(
-            ToolEndpoint? endpoint,
-            CancellationToken ct) =>
-            _sessions.GetResultsAsync(endpoint, ct);
-
-        public void ClearResults() => _sessions.ClearResults();
-
-        public Task DisconnectAsync(ToolEndpoint endpoint, CancellationToken ct) =>
-            _sessions.RemoveAsync(endpoint, ct);
-
-        public Task StopAsync(ToolEndpoint endpoint, CancellationToken ct) =>
-            _sessions.StopAsync(endpoint, ct);
 
         public async Task<ToolSessionSnapshot> ConnectAsync(
             ToolEndpoint endpoint,
@@ -161,26 +145,6 @@ namespace DurofixToolKit.Application.Implementations
             return _sessions.DisableJobAsync(endpoint, profile, ct);
         }
 
-        public Task SetToolEnabledAsync(
-            ToolEndpoint endpoint,
-            bool enabled,
-            CancellationToken ct) =>
-            _sessions.SetToolEnabledAsync(endpoint, enabled, ct);
-
-        public Task SetResultSubscriptionAsync(
-            ToolEndpoint endpoint,
-            bool subscribe,
-            int revision,
-            CancellationToken ct)
-        {
-            if (revision is not (1 or 999))
-                throw new ArgumentOutOfRangeException(
-                    nameof(revision),
-                    "This build supports MID 0061 revision 1 or 999.");
-
-            return _sessions.SetResultSubscriptionAsync(endpoint, subscribe, revision, ct);
-        }
-
         private void SaveDefaultEndpoint(ToolEndpoint endpoint)
         {
             var current = _settings.Current;
@@ -196,20 +160,5 @@ namespace DurofixToolKit.Application.Implementations
                 DefaultPort = endpoint.Port
             });
         }
-
-        private SettingsDto ToDto(ApplicationSettings settings) => new(
-            settings.DefaultHost,
-            settings.DefaultPort,
-            settings.BusinessInactivityTimeout.TotalMinutes,
-            settings.KeepAliveInactivityInterval.TotalSeconds,
-            settings.TighteningResultRevision,
-            settings.EnableAutomaticReconnect,
-            settings.MaximumReconnectAttempts,
-            settings.MaximumReconnectDelay.TotalSeconds,
-            settings.RestoreSelectedProgramAfterReconnect,
-            settings.ControllerProfile.ProgramKind,
-            settings.ControllerProfile.JobSelectionRevision,
-            settings.ControllerProfile.JobDeselectionStrategy,
-            _diagnosticLog.LogFilePath);
     }
 }

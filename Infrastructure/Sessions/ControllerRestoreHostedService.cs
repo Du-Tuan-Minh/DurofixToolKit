@@ -1,6 +1,4 @@
 using DurofixToolKit.Application.Abstractions;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 
 namespace DurofixToolKit.Infrastructure.Sessions
 {

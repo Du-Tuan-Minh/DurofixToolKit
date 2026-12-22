@@ -1,12 +1,10 @@
 ﻿using DurofixToolKit.Application.Abstractions;
+using DurofixToolKit.Domain.Entities;
 using DurofixToolKit.Domain.Enums;
 using DurofixToolKit.Domain.ValueObjects;
 using DurofixToolKit.Infrastructure.Abstractions;
-using DurofixToolKit.Infrastructure.Protocol.Abstractions;
 using DurofixToolKit.Infrastructure.Protocol.Core;
 using DurofixToolKit.Infrastructure.Protocol.Messages;
-using DurofixToolKit.Infrastructure.Strategies.Abstractions;
-using DurofixToolKit.Infrastructure.Strategies.Implementations;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 
@@ -185,6 +183,23 @@ namespace DurofixToolKit.Infrastructure.Sessions
             get => _nextReconnectAt;
             private set => SetSessionProperty(ref _nextReconnectAt, value);
         }
+
+        public ToolSessionSnapshot GetSnapshot() => new(
+            Endpoint,
+            State,
+            LastError,
+            PendingCommandMid,
+            ProtocolLastExchange,
+            BusinessLastActivity,
+            LastResultAt,
+            BusinessTimeoutExpiresAt,
+            SelectedProgramId,
+            SelectedProgramKind,
+            ProgramSelectionState,
+            IsAwaitingKeepAliveResponse,
+            IsTighteningResultSubscribed,
+            ReconnectAttemptCount,
+            NextReconnectAt);
 
         public Task StartAsync(CancellationToken cancellationToken) =>
             StartAsync(

@@ -1,5 +1,5 @@
-﻿using DurofixToolKit.Application.Abstractions;
-using DurofixToolKit.Application.Mappings;
+﻿using DurofixToolKit.Api.Extentions;
+using DurofixToolKit.Application.Abstractions;
 using DurofixToolKit.Domain.Entities;
 using DurofixToolKit.Domain.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
@@ -10,11 +10,11 @@ namespace DurofixToolKit.Api.Controllers;
 [Route("api/results")]
 public sealed class ResultsController : ControllerBase
 {
-    private readonly IToolApplicationService _service;
+    private readonly IToolSessionOperations _sessionOperations;
 
-    public ResultsController(IToolApplicationService service)
+    public ResultsController(IToolSessionOperations sessionOperations)
     {
-        _service = service;
+        _sessionOperations = sessionOperations;
     }
 
     [HttpGet]
@@ -26,24 +26,26 @@ public sealed class ResultsController : ControllerBase
         if ((host is null) != (port is null))
             return BadRequest(new { error = "Để lọc, cần truyền cả host và port." });
 
-        if (host is not null && string.IsNullOrWhiteSpace(host))
-            return BadRequest(new { error = "Host không được để trống." });
+        ToolEndpoint? endpoint = null;
+        if (host is not null)
+        {
+            if (string.IsNullOrWhiteSpace(host))
+                return BadRequest(new { error = "Host không được để trống." });
 
-        if (port.HasValue && port.Value is < 1 or > 65535)
-            return BadRequest(new { error = "Port phải nằm trong khoảng 1–65535." });
+            if (!EndpointParser.TryCreateEndpoint(host, port!.Value, out var parsed))
+                return BadRequest(new { error = "Port phải nằm trong khoảng 1–65535." });
 
-        ToolEndpoint? endpoint = host is null
-            ? null
-            : new ToolEndpoint(host, port!.Value);
+            endpoint = parsed;
+        }
 
-        var results = await _service.GetResultsAsync(endpoint, ct);
-        return Ok(results.Select(ApiMapper.ToDto).ToArray());
+        var results = await _sessionOperations.GetResultsAsync(endpoint, ct);
+        return Ok(results);
     }
 
     [HttpDelete]
     public IActionResult Clear()
     {
-        _service.ClearResults();
+        _sessionOperations.ClearResults();
         return NoContent();
     }
 }

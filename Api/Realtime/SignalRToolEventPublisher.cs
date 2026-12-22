@@ -18,6 +18,6 @@ namespace DurofixToolKit.Api.Realtime
             _hub.Clients.All.SendAsync("SessionChanged", ApiMapper.ToDto(snapshot));
 
         public Task TighteningResultReceivedAsync(TighteningResult result) =>
-            _hub.Clients.All.SendAsync("TighteningResultReceived", ApiMapper.ToDto(result));
+            _hub.Clients.All.SendAsync("TighteningResultReceived", result);
     }
 }
