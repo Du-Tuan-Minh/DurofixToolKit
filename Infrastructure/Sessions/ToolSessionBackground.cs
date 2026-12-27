@@ -90,7 +90,7 @@ namespace DurofixToolKit.Infrastructure.Sessions
             }
         }
 
-        public static TimeSpan GetReconnectBaseDelay(int attempt, TimeSpan maximumDelay)
+        private static TimeSpan GetReconnectBaseDelay(int attempt, TimeSpan maximumDelay)
         {
             var seconds = attempt switch
             {

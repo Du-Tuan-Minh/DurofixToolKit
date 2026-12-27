@@ -1,5 +1,3 @@
-using DurofixToolKit.Application.Abstractions;
-using DurofixToolKit.Application.Dtos;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DurofixToolKit.Api.Controllers;
@@ -8,19 +6,19 @@ namespace DurofixToolKit.Api.Controllers;
 [Route("api/settings")]
 public sealed class SettingsController : ControllerBase
 {
-    private readonly IToolApplicationService _service;
+    //private readonly IToolApplicationService _service;
 
-    public SettingsController(IToolApplicationService service)
-    {
-        _service = service;
-    }
+    //public SettingsController(IToolApplicationService service)
+    //{
+    //    _service = service;
+    //}
 
-    [HttpGet]
-    public ActionResult<SettingsDto> Get() => Ok(_service.GetSettings());
+    //[HttpGet]
+    //public ActionResult<SettingsDto> Get() => Ok(_service.GetSettings());
 
-    [HttpPut]
-    public ActionResult<SettingsDto> Update([FromBody] UpdateSettingsRequest request)
-    {
-        return Ok(_service.UpdateSettings(request));
-    }
+    //[HttpPut]
+    //public ActionResult<SettingsDto> Update([FromBody] UpdateSettingsRequest request)
+    //{
+    //    return Ok(_service.UpdateSettings(request));
+    //}
 }

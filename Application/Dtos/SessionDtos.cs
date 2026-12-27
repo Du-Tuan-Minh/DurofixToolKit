@@ -19,32 +19,32 @@ namespace DurofixToolKit.Application.Dtos
         [param: EnumDataType(typeof(ProgramKind))] ProgramKind ProgramKind,
         bool SaveAsDefault = true);
 
-    public sealed record UpdateSettingsRequest(
-        double BusinessTimeoutMinutes,
-        double KeepAliveSeconds,
-        int TighteningResultRevision,
-        bool EnableAutomaticReconnect,
-        int MaximumReconnectAttempts,
-        double MaximumReconnectDelaySeconds,
-        bool RestoreSelectedProgramAfterReconnect,
-        [param: EnumDataType(typeof(ProgramKind))] ProgramKind ProgramKind,
-        [param: Range(1, 2)] int JobRevision,
-        [param: EnumDataType(typeof(JobDeselectionStrategyKind))] JobDeselectionStrategyKind JobDeselectionStrategy);
+    //public sealed record UpdateSettingsRequest(
+    //    double BusinessTimeoutMinutes,
+    //    double KeepAliveSeconds,
+    //    int TighteningResultRevision,
+    //    bool EnableAutomaticReconnect,
+    //    int MaximumReconnectAttempts,
+    //    double MaximumReconnectDelaySeconds,
+    //    bool RestoreSelectedProgramAfterReconnect,
+    //    [param: EnumDataType(typeof(ProgramKind))] ProgramKind ProgramKind,
+    //    [param: Range(1, 2)] int JobRevision,
+    //    [param: EnumDataType(typeof(JobDeselectionStrategyKind))] JobDeselectionStrategyKind JobDeselectionStrategy);
 
-    public sealed record SettingsDto(
-        string DefaultHost,
-        int DefaultPort,
-        double BusinessTimeoutMinutes,
-        double KeepAliveSeconds,
-        int TighteningResultRevision,
-        bool EnableAutomaticReconnect,
-        int MaximumReconnectAttempts,
-        double MaximumReconnectDelaySeconds,
-        bool RestoreSelectedProgramAfterReconnect,
-        ProgramKind ProgramKind,
-        int JobRevision,
-        JobDeselectionStrategyKind JobDeselectionStrategy,
-        string? DiagnosticLogPath);
+    //public sealed record SettingsDto(
+    //    string DefaultHost,
+    //    int DefaultPort,
+    //    double BusinessTimeoutMinutes,
+    //    double KeepAliveSeconds,
+    //    int TighteningResultRevision,
+    //    bool EnableAutomaticReconnect,
+    //    int MaximumReconnectAttempts,
+    //    double MaximumReconnectDelaySeconds,
+    //    bool RestoreSelectedProgramAfterReconnect,
+    //    ProgramKind ProgramKind,
+    //    int JobRevision,
+    //    JobDeselectionStrategyKind JobDeselectionStrategy,
+    //    string? DiagnosticLogPath);
 
     public sealed record ToolEnabledRequest(
         [param: Required] string Host,

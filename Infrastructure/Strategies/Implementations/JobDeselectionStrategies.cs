@@ -21,7 +21,6 @@ namespace DurofixToolKit.Infrastructure.Strategies.Implements
 
     public class UnsupportedJobDeselectionStrategy : IJobDeselectionStrategy
     {
-        public string Name => "Unverified - no command";
         public bool IsVerified => false;
         public bool CommandAcceptanceVerifiesDeselection => false;
         public IReadOnlyList<IOpenProtocolMessage> CreateMessages() => [];
@@ -32,7 +31,6 @@ namespace DurofixToolKit.Infrastructure.Strategies.Implements
     internal sealed class AbortJobDeselectionStrategy(bool commandAcceptanceVerifiesDeselection)
         : IJobDeselectionStrategy
     {
-        public string Name => "Verified Abort Job (MID 0127)";
         public bool IsVerified => true;
         public bool CommandAcceptanceVerifiesDeselection { get; } = commandAcceptanceVerifiesDeselection;
         public IReadOnlyList<IOpenProtocolMessage> CreateMessages() => [new AbortJobMessage()];
@@ -41,7 +39,6 @@ namespace DurofixToolKit.Infrastructure.Strategies.Implements
     internal sealed class JobOffDeselectionStrategy(bool commandAcceptanceVerifiesDeselection)
         : IJobDeselectionStrategy
     {
-        public string Name => "Verified Job off (MID 0130)";
         public bool IsVerified => true;
         public bool CommandAcceptanceVerifiesDeselection { get; } = commandAcceptanceVerifiesDeselection;
         public IReadOnlyList<IOpenProtocolMessage> CreateMessages() => [new JobOffMessage(SetJobOff: true)];

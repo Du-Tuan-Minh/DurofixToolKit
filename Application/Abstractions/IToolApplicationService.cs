@@ -1,5 +1,4 @@
-﻿using DurofixToolKit.Application.Dtos;
-using DurofixToolKit.Domain.Entities;
+﻿using DurofixToolKit.Domain.Entities;
 using DurofixToolKit.Domain.Enums;
 using DurofixToolKit.Domain.ValueObjects;
 
@@ -7,9 +6,9 @@ namespace DurofixToolKit.Application.Abstractions
 {
     public interface IToolApplicationService
     {
-        SettingsDto GetSettings();
+        //SettingsDto GetSettings();
 
-        SettingsDto UpdateSettings(UpdateSettingsRequest request);
+        //SettingsDto UpdateSettings(UpdateSettingsRequest request);
 
         Task<JobDeselectionResult> DisableJobAsync(
             ToolEndpoint endpoint,

@@ -4,8 +4,6 @@ namespace DurofixToolKit.Infrastructure.Strategies.Abstractions
 {
     public interface IJobDeselectionStrategy
     {
-        string Name { get; }
-
         bool IsVerified { get; }
 
         bool CommandAcceptanceVerifiesDeselection { get; }

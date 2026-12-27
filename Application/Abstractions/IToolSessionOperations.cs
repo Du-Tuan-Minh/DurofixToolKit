@@ -1,6 +1,7 @@
 ﻿using DurofixToolKit.Domain.Entities;
 using DurofixToolKit.Domain.Enums;
 using DurofixToolKit.Domain.ValueObjects;
+using DurofixToolKit.Infrastructure.Strategies.Abstractions;
 
 namespace DurofixToolKit.Application.Abstractions
 {
@@ -22,7 +23,7 @@ namespace DurofixToolKit.Application.Abstractions
         Task SelectProgramAsync(
             ToolEndpoint endpoint,
             string programId,
-            ControllerProfile profile,
+            IProgramSelectionStrategy strategy,
             CancellationToken ct);
 
         Task<JobDeselectionResult> DisableJobAsync(
