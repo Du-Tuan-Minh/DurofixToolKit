@@ -45,12 +45,16 @@ DurofixToolKit.Domain
    | Endpoint | Mục đích |
 |---|---|
 | `GET /api/sessions` | Liệt kê tất cả session đang mở |
+| `POST /api/sessions/connect` | Kết nối tới controller/tool |
 | `POST /api/sessions/disconnect` | Ngắt/xóa session |
 | `POST /api/sessions/stop` | Dừng session |
+| `POST /api/sessions/select-program` | Chọn Job hoặc Parameter Set |
 | `POST /api/sessions/disable-job` | Bỏ chọn job trên controller |
+| `POST /api/sessions/tool-enabled` | Bật/tắt tool trên controller |
 | `POST /api/sessions/subscription` | Bật/tắt nhận kết quả (connect đã tự subscribe) |
 | `GET /api/results` | Lấy danh sách kết quả đã lưu |
 | `DELETE /api/results` | Xóa toàn bộ kết quả |
 | `GET /api/settings` | Xem cấu hình |
 | `PUT /api/settings` | Sửa cấu hình runtime |
+| `SignalR /hubs/tool-events` | Nhận sự kiện session và kết quả realtime |
   

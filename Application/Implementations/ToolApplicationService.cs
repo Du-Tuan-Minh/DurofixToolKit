@@ -1,4 +1,6 @@
 ﻿using DurofixToolKit.Application.Abstractions;
+using DurofixToolKit.Application.Dtos;
+using DurofixToolKit.Application.Mappings;
 using DurofixToolKit.Domain.Entities;
 using DurofixToolKit.Domain.Enums;
 using DurofixToolKit.Domain.ValueObjects;
@@ -29,55 +31,55 @@ namespace DurofixToolKit.Application.Implementations
             _diagnosticLog = diagnosticLog;
         }
 
-        //public SettingsDto GetSettings() =>
-        //    ApiMapper.ToDto(_settings.Current, _diagnosticLog.LogFilePath);
+        public SettingsDto GetSettings() =>
+            ApiMapper.ToDto(_settings.Current, _diagnosticLog.LogFilePath);
 
-        //public SettingsDto UpdateSettings(UpdateSettingsRequest request)
-        //{
-        //    ArgumentNullException.ThrowIfNull(request);
+        public SettingsDto UpdateSettings(UpdateSettingsRequest request)
+        {
+            ArgumentNullException.ThrowIfNull(request);
 
-        //    if (request.BusinessTimeoutMinutes <= 0 || request.KeepAliveSeconds <= 0)
-        //        throw new InvalidOperationException("Timeout values must be positive numbers.");
+            if (request.BusinessTimeoutMinutes <= 0 || request.KeepAliveSeconds <= 0)
+                throw new InvalidOperationException("Timeout values must be positive numbers.");
 
-        //    if (request.JobRevision is not (1 or 2))
-        //        throw new InvalidOperationException("MID 0038 revision must be 1 or 2.");
+            if (request.JobRevision is not (1 or 2))
+                throw new InvalidOperationException("MID 0038 revision must be 1 or 2.");
 
-        //    if (request.TighteningResultRevision is not (1 or 999))
-        //        throw new InvalidOperationException("This build supports MID 0061 revision 1 or 999.");
+            if (request.TighteningResultRevision is not (1 or 999))
+                throw new InvalidOperationException("This build supports MID 0061 revision 1 or 999.");
 
-        //    if (request.MaximumReconnectAttempts < 0)
-        //        throw new InvalidOperationException("Maximum reconnect attempts must be zero or a positive integer.");
+            if (request.MaximumReconnectAttempts < 0)
+                throw new InvalidOperationException("Maximum reconnect attempts must be zero or a positive integer.");
 
-        //    if (request.MaximumReconnectDelaySeconds <= 0)
-        //        throw new InvalidOperationException("Maximum reconnect delay must be a positive number.");
+            if (request.MaximumReconnectDelaySeconds <= 0)
+                throw new InvalidOperationException("Maximum reconnect delay must be a positive number.");
 
-        //    if (!Enum.IsDefined(request.ProgramKind))
-        //        throw new InvalidOperationException("ProgramKind không hợp lệ.");
+            if (!Enum.IsDefined(request.ProgramKind))
+                throw new InvalidOperationException("ProgramKind không hợp lệ.");
 
-        //    if (!Enum.IsDefined(request.JobDeselectionStrategy))
-        //        throw new InvalidOperationException("JobDeselectionStrategy không hợp lệ.");
+            if (!Enum.IsDefined(request.JobDeselectionStrategy))
+                throw new InvalidOperationException("JobDeselectionStrategy không hợp lệ.");
 
-        //    var current = _settings.Current;
-        //    _settings.Update(current with
-        //    {
-        //        BusinessInactivityTimeout = TimeSpan.FromMinutes(request.BusinessTimeoutMinutes),
-        //        KeepAliveInactivityInterval = TimeSpan.FromSeconds(request.KeepAliveSeconds),
-        //        TighteningResultRevision = request.TighteningResultRevision,
-        //        EnableAutomaticReconnect = request.EnableAutomaticReconnect,
-        //        MaximumReconnectAttempts = request.MaximumReconnectAttempts,
-        //        MaximumReconnectDelay = TimeSpan.FromSeconds(request.MaximumReconnectDelaySeconds),
-        //        RestoreSelectedProgramAfterReconnect = request.RestoreSelectedProgramAfterReconnect,
-        //        ControllerProfile = new ControllerProfile(
-        //            $"{request.ProgramKind} profile",
-        //            request.ProgramKind,
-        //            request.JobRevision,
-        //            request.JobDeselectionStrategy,
-        //            DeselectionRequiresTighteningSubscription: false,
-        //            CommandAcceptanceVerifiesDeselection: false)
-        //    });
+            var current = _settings.Current;
+            _settings.Update(current with
+            {
+                BusinessInactivityTimeout = TimeSpan.FromMinutes(request.BusinessTimeoutMinutes),
+                KeepAliveInactivityInterval = TimeSpan.FromSeconds(request.KeepAliveSeconds),
+                TighteningResultRevision = request.TighteningResultRevision,
+                EnableAutomaticReconnect = request.EnableAutomaticReconnect,
+                MaximumReconnectAttempts = request.MaximumReconnectAttempts,
+                MaximumReconnectDelay = TimeSpan.FromSeconds(request.MaximumReconnectDelaySeconds),
+                RestoreSelectedProgramAfterReconnect = request.RestoreSelectedProgramAfterReconnect,
+                ControllerProfile = new ControllerProfile(
+                    $"{request.ProgramKind} profile",
+                    request.ProgramKind,
+                    request.JobRevision,
+                    request.JobDeselectionStrategy,
+                    DeselectionRequiresTighteningSubscription: false,
+                    CommandAcceptanceVerifiesDeselection: false)
+            });
 
-        //    return GetSettings();
-        //}
+            return GetSettings();
+        }
 
         public async Task<ToolSessionSnapshot> ConnectAsync(
             ToolEndpoint endpoint,

@@ -8,7 +8,7 @@ namespace DurofixToolKit.Infrastructure.Configuration
         public int DefaultPort { get; init; } = 60000;
         public TimeSpan ConnectTimeout { get; init; } = TimeSpan.FromSeconds(5);
         public TimeSpan CommandTimeout { get; init; } = TimeSpan.FromSeconds(5);
-        public TimeSpan BusinessInactivityTimeout { get; init; } = TimeSpan.FromMinutes(5);
+        public TimeSpan BusinessInactivityTimeout { get; init; } = TimeSpan.FromMinutes(1);//
         public TimeSpan KeepAliveInactivityInterval { get; init; } = TimeSpan.FromSeconds(10);
         public TimeSpan KeepAliveResponseTimeout { get; init; } = TimeSpan.FromSeconds(4);
         public TimeSpan MaintenanceCheckInterval { get; init; } = TimeSpan.FromSeconds(1);
