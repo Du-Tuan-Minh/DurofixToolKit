@@ -1,6 +1,5 @@
 ﻿using DurofixToolKit.Application.Dtos;
 using DurofixToolKit.Domain.Entities;
-using DurofixToolKit.Domain.Enums;
 using DurofixToolKit.Infrastructure.Configuration;
 
 namespace DurofixToolKit.Application.Mappings
@@ -39,11 +38,5 @@ namespace DurofixToolKit.Application.Mappings
                 session.IsTighteningResultSubscribed,
                 session.ReconnectAttemptCount,
                 session.NextReconnectAt);
-
-        public static JobDeselectionDto ToDto(JobDeselectionResult result) => new(
-            result.Outcome.ToString(),
-            result.Message,
-            result.CommandMid,
-            result.ErrorCode);
     }
 }

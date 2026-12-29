@@ -94,16 +94,14 @@ public sealed class SessionsController : ControllerBase
     }
 
     [HttpPost("disable-job")]
-    public async Task<ActionResult<JobDeselectionDto>> DisableJob(
+    public async Task<ActionResult<JobDeselectionResult>> DisableJob(
         [FromBody] EndpointRequest request,
         CancellationToken ct)
     {
         if (!EndpointParser.TryCreateEndpoint(request.Host, request.Port, out var endpoint))
             return BadRequest(new { error = "Host hoặc port không hợp lệ." });
 
-        var result = await _service.DisableJobAsync(endpoint, ct);
-
-        return Ok(ApiMapper.ToDto(result));
+        return Ok(await _service.DisableJobAsync(endpoint, ct));
     }
 
     [HttpPost("tool-enabled")]

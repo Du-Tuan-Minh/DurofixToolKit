@@ -13,20 +13,20 @@ namespace DurofixToolKit.Application.Implementations
     {
         private readonly IToolSessionOperations _sessions;
         private readonly ISettingsService _settings;
-        private readonly IControllerCatalog _controllers;
+        private readonly IControllerCatalog _controllerLog;
         private readonly IProgramSelectionStrategyFactory _selectionStrategies;
         private readonly IDiagnosticLogService _diagnosticLog;
 
         public ToolApplicationService(
             IToolSessionOperations sessions,
             ISettingsService settings,
-            IControllerCatalog controllers,
+            IControllerCatalog controllerLog,
             IProgramSelectionStrategyFactory selectionStrategies,
             IDiagnosticLogService diagnosticLog)
         {
             _sessions = sessions;
             _settings = settings;
-            _controllers = controllers;
+            _controllerLog = controllerLog;
             _selectionStrategies = selectionStrategies;
             _diagnosticLog = diagnosticLog;
         }
@@ -86,7 +86,7 @@ namespace DurofixToolKit.Application.Implementations
             bool saveAsDefault,
             CancellationToken ct)
         {
-            _controllers.Remember(endpoint);
+            _controllerLog.Remember(endpoint);
             await _sessions.StartAsync(
                 endpoint,
                 subscribeToResults: true,
@@ -120,7 +120,7 @@ namespace DurofixToolKit.Application.Implementations
             var normalizedProgramId = programId.Trim();
             strategy.Validate(normalizedProgramId);
 
-            _controllers.Remember(endpoint);
+            _controllerLog.Remember(endpoint);
             await _sessions.StartAsync(
                 endpoint,
                 subscribeToResults: true,

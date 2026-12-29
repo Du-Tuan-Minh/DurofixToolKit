@@ -56,5 +56,14 @@ DurofixToolKit.Domain
 | `DELETE /api/results` | Xóa toàn bộ kết quả |
 | `GET /api/settings` | Xem cấu hình |
 | `PUT /api/settings` | Sửa cấu hình runtime |
-| `SignalR /hubs/tool-events` | Nhận sự kiện session và kết quả realtime |
   
+
+
+
+  ////////////////////
+  dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o ./publish
+
+  dotnet publish .\DurofixToolKit\DurofixToolKit.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o .\publish\BE
+  dotnet publish .\DurofixToolKit.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o .\publish\BE
+
+  dotnet publish .\DurofixToolKit-FE\DurofixToolKit-FE.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o .\publish\FE

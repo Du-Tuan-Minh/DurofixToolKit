@@ -74,10 +74,4 @@ namespace DurofixToolKit.Application.Dtos
         bool IsTighteningResultSubscribed,
         int ReconnectAttemptCount,
         DateTimeOffset? NextReconnectAt);
-
-    public sealed record JobDeselectionDto(
-        string Outcome,
-        string Message,
-        int? CommandMid,
-        int? ErrorCode);
 }
