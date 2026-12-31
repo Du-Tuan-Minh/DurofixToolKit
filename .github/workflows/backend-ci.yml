@@ -1,0 +1,69 @@
+﻿
+name: DurofixToolKit Backend CI-CD
+
+# Khi nào workflow được chạy?
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+# Quyền của workflow
+permissions:
+  contents: read
+
+jobs:
+  build-backend:
+    name: Build Backend
+    runs-on: windows-latest
+
+    steps:
+      # 1. Lấy source code từ GitHub
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      # 2. Cài đặt .NET SDK
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+
+      # 3. Restore thư viện
+      - name: Restore dependencies
+        run: dotnet restore DurofixToolKit.csproj
+
+      # 4. Build và kiểm tra compile
+      - name: Build Backend
+        run: dotnet build DurofixToolKit.csproj -c Release --no-restore
+
+      # 5. Publish Backend thành EXE
+      - name: Publish Backend
+        run: >
+          dotnet publish DurofixToolKit.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o ./artifacts/BE
+
+      # 6. Đóng gói thành ZIP
+      - name: Package Backend
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path ./artifacts/BE/* `
+            -DestinationPath ./artifacts/DurofixToolKit-BE-win-x64.zip
+
+      # 7. Đưa sản phẩm lên GitHub Actions Artifact
+      - name: Upload Backend Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DurofixToolKit-Backend
+          path: artifacts/DurofixToolKit-BE-win-x64.zip
+          retention-days: 14
